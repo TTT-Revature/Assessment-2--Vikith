@@ -2,11 +2,13 @@ from trip_data import expenses, friends
 from decimal import Decimal, ROUND_HALF_UP
 from balances import totalbalance
 from personshare import calculate_shares
+from settlement import settlementplan
+from report import summaryreport, printsettlemnet, printrejection
 
 
-def validate_expenses(friends, expenses):
-
-    valid_expenses = []
+def validate(friends, expenses, include_rejections=False):
+    valid_exp = []
+    rejected = []
     seenid = set()
 
     for expense in expenses:
@@ -18,58 +20,62 @@ def validate_expenses(friends, expenses):
         description = expense[4]
 
         if expenseid in seenid:
-            print(expenseid, "- Duplicate expense ID")
+            rejected.append((expenseid, "Duplicate expense ID"))
             continue
 
         seenid.add(expenseid)
 
         if payer not in friends:
-            print(expenseid, "- Payer not in group")
+            rejected.append((expenseid, "Payer not in group"))
             continue
 
         if any(person not in friends for person in split_among):
-            print(expenseid, "- Split member not in group")
+            rejected.append((expenseid, "Split member not in group"))
             continue
-
         try:
             amount = Decimal(str(amount))
         except (ValueError, TypeError):
-            print(expenseid, "- Non-numeric amount")
+            rejected.append((expenseid, "Non-numeric amount"))
             continue
 
         if  amount <= 0:
-            print(expenseid, "- Amount must be positive")
+            rejected.append((expenseid, "Amount must be positive"))
             continue
-
-        valid_expenses.append(
+        valid_exp.append(
             (expenseid, payer, amount, split_among, description)
         )
-
     print("---VALID EXPENSES:")
-    for expense in valid_expenses:
+    for expense in valid_exp:
         print(expense[0], "-", expense[1], "-", expense[2])
-
-    return valid_expenses
-
-
-
+    if include_rejections:
+        return valid_exp, rejected
+    return valid_exp
+ 
 def main():
-
-    valid_expenses = validate_expenses(friends, expenses)
-    expense_shares = calculate_shares(valid_expenses)
-
+    valid_exp, rejected = validate(
+        friends, expenses, include_rejections=True
+    )
+    expense_shares = calculate_shares(valid_exp)
 
     print("\nEXPENSE SHARES:")
-
     for expense in expense_shares:
         print("Expense ID:", expense[0])
         for person, share in expense[1].items():
             print(person, ":", share)
 
     balances = totalbalance(
-        friends, valid_expenses, expense_shares
+        friends, valid_exp, expense_shares
     )
+
+    settlements = settlementplan(balances)
+    summaryreport(friends, valid_exp, expense_shares, balances)
+    printsettlemnet(settlements)
+    printrejection(rejected)
 
 
 if __name__ == "__main__":
     main()
+
+
+
+

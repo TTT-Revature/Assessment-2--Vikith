@@ -215,13 +215,216 @@ db.transactions.updateMany(
   upsertedCount: 0
 }
 
+//3
 
 
 
-//33
+db.transactions.aggregate([
+    {
+        $match: {
+            date: {
+                $gte: ISODate("2026-12-01"),
+                $lt: ISODate("2027-01-01")
+            },
+            amount: { $ne: null }
+        }
+    },
+    {
+        $group: {
+            _id: "$category",
+            total_spend: { $sum: "$amount" }
+        }
+    },
+    {
+        $lookup: {
+            from: "budgets",
+            pipeline: [
+                {
+                    $project: {
+                        limits: { $objectToArray: "$limits" }
+                    }
+                },
+                { $unwind: "$limits" }
+            ],
+            as: "budget_details"
+        }
+    },
+    {
+        $addFields: {
+            budget: {
+                $filter: {
+                    input: "$budget_details",
+                    as: "b",
+                    cond: { $eq: ["$$b.limits.k", "$_id"] }
+                }
+            }
+        }
+    },
+    {
+        $addFields: {
+            budget_limit: {
+                $arrayElemAt: ["$budget.limits.v", 0]
+            }
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            category: "$_id",
+            total_spend: 1,
+            budget_limit: {
+                $ifNull: ["$budget_limit", null]
+            },
+            remaining: {
+                $cond: [
+                    { $ne: ["$budget_limit", null] },
+                    { $subtract: ["$budget_limit", "$total_spend"] },
+                    null
+                ]
+            },
+            status: {
+                $cond: [
+                    { $eq: ["$budget_limit", null] },
+                    "NO BUDGET",
+                    {
+                        $cond: [
+                            { $lte: ["$total_spend", "$budget_limit"] },
+                            "UNDER",
+                            "OVER"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    { $sort: { category: 1 } }
+])
+
+
+
+/*
+
+{
+  total_spend: 4550,
+  category: 'DINING',
+  budget_limit: 4000,
+  remaining: -550,
+  status: 'OVER'
+}
+{
+  total_spend: 1499,
+  category: 'ENTERTAINMENT',
+  budget_limit: 2500,
+  remaining: 1001,
+  status: 'UNDER'
+}
+{
+  total_spend: 12750,
+  category: 'GROCERY',
+  budget_limit: 12000,
+  remaining: -750,
+  status: 'OVER'
+}
+{
+  total_spend: 3999,
+  category: 'SHOPPING',
+  budget_limit: null,
+  remaining: null,
+  status: 'OVER'
+}
+{
+  total_spend: 680,
+  category: 'TRANSPORT',
+  budget_limit: 3000,
+  remaining: 2320,
+  status: 'UNDER'
+}
+{
+  total_spend: 2890,
+  category: 'UTILITIES',
+  budget_limit: 5000,
+  remaining: 2110,
+  status: 'UNDER'
+}
+*/
+
+
+//4
+
+
+
+db.transactions.aggregate([
+    {
+        $match: {
+            date: {
+                $gte: ISODate("2026-12-01"),
+                $lt: ISODate("2027-01-01")
+            },
+            amount: { $ne: null }
+        }
+    },
+    {
+        $group: {
+            _id: {
+                $dateTrunc: {
+                    date: "$date",
+                    unit: "week"
+                }
+            },
+            weekly_spend: { $sum: "$amount" }
+        }
+    },
+    {
+        $setWindowFields: {
+            sortBy: { _id: 1 },
+            output: {
+                running_total: {
+                    $sum: "$weekly_spend",
+                    window: {
+                        documents: ["unbounded", "current"]
+                    }
+                }
+            }
+        }
+    },
+    {
+        $project: {
+            _id: 0,
+            week_start: "$_id",
+            weekly_spend: 1,
+            running_total: 1
+        }
+    },
+    { $sort: { week_start: 1 } }
+])
+
+
+////Output
+/*
+{
+  weekly_spend: 5720,
+  running_total: 5720,
+  week_start: ISODate('2026-11-29T00:00:00.000Z')
+}
+{
+  weekly_spend: 12289,
+  running_total: 18009,
+  week_start: ISODate('2026-12-06T00:00:00.000Z')
+}
+{
+  weekly_spend: 8359,
+  running_total: 26368,
+  week_start: ISODate('2026-12-13T00:00:00.000Z')
+}
+*/
+
+//5
+
+
 db.transactions.aggregate([
     {
         $facet: {
+
             spend_by_mode: [
                 {
                     $group: {
@@ -246,13 +449,13 @@ db.transactions.aggregate([
                     $count: "total"
                 }
             ]
+
         }
     }
 ])
 
-
-
-//output 
+///////output
+/*
 {
   spend_by_mode: [
     {
@@ -304,6 +507,4 @@ db.transactions.aggregate([
     }
   ]
 }
-
-
-
+  */
