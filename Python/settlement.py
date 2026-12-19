@@ -9,12 +9,18 @@ def settlementplan(balances):
             debtors.append([person, abs(balances[person])])
         elif balances[person] > 0:
             creditors.append([person, balances[person]])
-            
+
+# debtors = [
+#     ["Chirag", Decimal("1858.33")],
+#     ["Deepa", Decimal("525.00")],
+#     ["Bhavna", Decimal("108.34")]
+# ]
+# creditors = [
+#     ["Arun", Decimal("2491.67")]
+# ]
     while debtors and creditors:
-
-        debtors.sort(key=lambda x: x[1], reverse=True)
+        debtors.sort(key=lambda x: x[1], reverse=True) # Sorting in Desc Only Numerical column x[1]
         creditors.sort(key=lambda x: x[1], reverse=True)
-
         debtor = debtors[0]
         creditor = creditors[0]
 

@@ -12,7 +12,7 @@ def totalbalance(friends, valid_expenses, expense_shares):
         payer = expense[1]
         amount = expense[2]
         balances[payer] += amount
-
+        
     for expense in expense_shares:
         shares = expense[1]
 

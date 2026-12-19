@@ -14,5 +14,7 @@ expenses = [
     ("X2", "Bhavna", 1200,   ["Arun", "Bhavna", "Chirag"],          "Dinner"),      # entered twice 
 
     ("X7", "Bhavna", 1000,   ["Arun", "Bhavna", "Chirag"],          "Museum"),      # does not split evenly 
+    
+    ("X8", "Deepa",2000, [ "Arun", "Bhavna","Kiran"    ], "Juice") #For Testing Purpose
 
 ] 

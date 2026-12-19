@@ -1,6 +1,13 @@
 
 from decimal import Decimal
 
+# balances = {
+#     "Arun": Decimal("2491.67"),
+#     "Bhavna": Decimal("-108.34"),
+#     "Chirag": Decimal("-1858.33"),
+#     "Deepa": Decimal("-525.00")
+# }
+
 def summaryreport(friends, valid_expenses, expense_shares, balances):
     paid = {}
     share = {}
@@ -32,8 +39,12 @@ def summaryreport(friends, valid_expenses, expense_shares, balances):
         )
     print("-" * 65)
 
-
-def print_settlements(settlements):
+# settlements = [
+#     ("Chirag", "Arun", Decimal("1858.33")),
+#     ("Deepa", "Arun", Decimal("525.00")),
+#     ("Bhavna", "Arun", Decimal("108.34"))
+# ]
+def printsettlemnet(settlements):
     print("\nSETTLEMENT PLAN")
     print("-" * 40)
     if not settlements:
@@ -43,7 +54,7 @@ def print_settlements(settlements):
     for payment in settlements:
         print(payment[0], "pays", payment[1], "₹", payment[2])
 
-def print_rejections(rejected_expenses):
+def printrejection(rejected_expenses):
     print("\nREJECTED EXPENSES")
     print("-" * 40)
     if not rejected_expenses:

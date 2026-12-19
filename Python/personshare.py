@@ -1,5 +1,5 @@
 from decimal import Decimal, ROUND_HALF_UP
-def calculate_shares(valid):
+def calculateshare(valid):
     result = []
     for exp in valid:
 
@@ -27,3 +27,4 @@ def calculate_shares(valid):
         result.append((eid, shares))
 
     return result
+

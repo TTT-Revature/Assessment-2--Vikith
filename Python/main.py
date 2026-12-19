@@ -1,7 +1,7 @@
 from trip_data import expenses, friends
 from decimal import Decimal, ROUND_HALF_UP
 from balances import totalbalance
-from personshare import calculate_shares
+from personshare import calculateshare
 from settlement import settlementplan
 from report import summaryreport, printsettlemnet, printrejection
 
@@ -18,6 +18,7 @@ def validate(friends, expenses, include_rejections=False):
         amount = expense[2]
         split_among = expense[3]
         description = expense[4]
+        # expenseid, payer, amount, split_among, description = expense
 
         if expenseid in seenid:
             rejected.append((expenseid, "Duplicate expense ID"))
@@ -47,15 +48,15 @@ def validate(friends, expenses, include_rejections=False):
     print("---VALID EXPENSES:")
     for expense in valid_exp:
         print(expense[0], "-", expense[1], "-", expense[2])
-    if include_rejections:
-        return valid_exp, rejected
-    return valid_exp
- 
-def main():
-    valid_exp, rejected = validate(
-        friends, expenses, include_rejections=True
-    )
-    expense_shares = calculate_shares(valid_exp)
+        
+    return valid_exp, rejected
+
+
+
+def main(): 
+    valid_exp, rejected = validate(friends, expenses)
+
+    expense_shares = calculateshare(valid_exp)
 
     print("\nEXPENSE SHARES:")
     for expense in expense_shares:
@@ -68,14 +69,10 @@ def main():
     )
 
     settlements = settlementplan(balances)
-    summaryreport(friends, valid_exp, expense_shares, balances)
     printsettlemnet(settlements)
     printrejection(rejected)
+    summaryreport(friends, valid_exp, expense_shares, balances)
 
 
 if __name__ == "__main__":
     main()
-
-
-
-
